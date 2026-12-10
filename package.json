@@ -1,6 +1,6 @@
 {
   "name": "cypress-voice-plugin",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "description": "Voice plugin for the Cypress Test Runner",
   "main": "./index.js",
   "scripts": {
