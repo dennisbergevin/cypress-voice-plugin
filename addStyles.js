@@ -1,8 +1,14 @@
+// Cypress 16.5+ renders the reporter inside an iframe, earlier versions render it in the top document
+export const getReporterDocument = () =>
+  top?.document.querySelector("#reporter-frame")?.contentDocument ??
+  top?.document;
+
 export const addStyles = () => {
-  const hasStyles = top?.document.querySelector("#rateStyle");
-  const hasRate = top?.document.querySelector("#rate");
-  const hasPitch = top?.document.querySelector("#pitch");
-  const hasVolume = top?.document.querySelector("#volume");
+  const reporterDocument = getReporterDocument();
+  const hasStyles = reporterDocument?.querySelector("#rateStyle");
+  const hasRate = reporterDocument?.querySelector("#rate");
+  const hasPitch = reporterDocument?.querySelector("#pitch");
+  const hasVolume = reporterDocument?.querySelector("#volume");
 
   const styles = `
     .reporter header {
@@ -66,7 +72,9 @@ export const addStyles = () => {
       `;
   // Add styles
   if (!hasStyles) {
-    const reporter = top?.document.querySelector("#unified-reporter");
+    const reporter =
+      reporterDocument?.querySelector("#unified-reporter") ??
+      reporterDocument?.head;
     const reporterStyle = document.createElement("style");
     reporterStyle.setAttribute("id", "rateStyle");
     reporterStyle.innerHTML = styles;
@@ -74,7 +82,9 @@ export const addStyles = () => {
   }
 
   if (!hasRate && !hasPitch && !hasVolume) {
-    const header = top?.document.querySelector("#unified-reporter header");
+    const header =
+      reporterDocument?.querySelector("#unified-reporter header") ??
+      reporterDocument?.querySelector(".reporter header");
     const headerRateSliderDiv = document.createElement("div");
     const headerRateSliderLabel = document.createElement("label");
     const headerRateSliderInput = document.createElement("input");

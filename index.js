@@ -1,4 +1,4 @@
-import { addStyles } from "./addStyles";
+import { addStyles, getReporterDocument } from "./addStyles";
 
 // Voice plugin to announce spec result when Cypress runner UI is open (cypress open)
 if (
@@ -28,40 +28,42 @@ if (
     // And to account for both specs with multiple suites or only one suite
     const lastTestIndex = test.order;
 
+    const reporterDocument = getReporterDocument();
+
     // Querying the headed Cypress browser to find number of total tests in spec
-    const testNumber = window.top?.document.querySelectorAll(".test").length;
+    const testNumber = reporterDocument.querySelectorAll(".test").length;
 
     // Checking the current test index is either equal to the last index of the suite or the test context
     const currentTestIsLast = lastTestIndex === testNumber;
     // Rate toggle for speed of spoken text
-    const rate = window.top?.document.querySelector("#rate");
+    const rate = reporterDocument.querySelector("#rate");
 
     // Pitch toggle for pitch of spoken text
-    const pitch = window.top?.document.querySelector("#pitch");
+    const pitch = reporterDocument.querySelector("#pitch");
 
     // Volume toggle for volume of spoken text
-    const volume = window.top?.document.querySelector("#volume");
+    const volume = reporterDocument.querySelector("#volume");
 
     // Logic involved with waiting for the restart button to appear
     // This signals the Cypress Test Runner has completed it's current run
     function waitForElement(selector, callback) {
       const observer = new MutationObserver((mutations, observer) => {
-        const element = window.top?.document.querySelector(selector);
+        const element = reporterDocument.querySelector(selector);
         if (element) {
           observer.disconnect();
           callback(element);
         }
       });
 
-      observer.observe(window.top?.document.body, {
+      observer.observe(reporterDocument.body, {
         childList: true,
         subtree: true,
       });
     }
     // Checks within the document for a failure state
-    const failed = window.top?.document.querySelector(".runnable-failed");
+    const failed = reporterDocument.querySelector(".runnable-failed");
     // Checks within the document for a retried state to determine if retry occurred
-    const retried = window.top?.document.querySelector(".runnable-retried");
+    const retried = reporterDocument.querySelector(".runnable-retried");
 
     // Check test result count for passed, failed, skipped, retried
     // If count is 1, use singular
@@ -73,7 +75,7 @@ if (
     // Taking total spec time from browser
     // Only return seconds if minutes are less than or equal to 0
     function specTime() {
-      const specTime = window.top?.document.querySelector(
+      const specTime = reporterDocument.querySelector(
         '[data-cy="spec-duration"]',
       )?.textContent;
       const specSec = specTime?.slice(-2);
@@ -144,19 +146,19 @@ if (
 
     // Retrieve count of passed, failed, retried, and skipped tests
     function retrieveTestStats() {
-      let failedTests = window.top?.document
+      let failedTests = reporterDocument
         .querySelector(".failed")
         .innerText.replace("Failed:\n", "");
 
-      const retriedTests = window.top?.document.querySelectorAll(
+      const retriedTests = reporterDocument.querySelectorAll(
         ".test.runnable-passed.runnable-retried",
       ).length;
 
-      let passedTests = window.top?.document
+      let passedTests = reporterDocument
         .querySelector(".passed")
         .innerText.replace("Passed:\n", "");
 
-      let skippedTests = window.top?.document
+      let skippedTests = reporterDocument
         .querySelector(".pending")
         .innerText.replace("Pending:\n", "");
 
